@@ -53,6 +53,7 @@ func NewGatewayServer(opts *Options) (*GatewayServer, error) {
 	s3Gateway, err := s3api.NewS3Gateway(logger,
 		opts.NatsServers,
 		opts.Replicas,
+		opts.NatsJetstreamDomain,
 		natsOptions,
 		credStore)
 	if err != nil {
@@ -89,6 +90,11 @@ func initializeCredentialStore(logger log.Logger, opts *Options) *credential.Sta
 // loadNatsOptions builds NATS connection options based on the configured authentication type.
 func loadNatsOptions(logger log.Logger, opts *Options) []nats.Option {
 	var natsOptions []nats.Option
+
+	if opts.NatsRootCA != "" && opts.NatsCertFile != "" && opts.NatsKeyFile != "" {
+		natsOptions = append(natsOptions, nats.RootCAs(opts.NatsRootCA))
+		natsOptions = append(natsOptions, nats.ClientCert(opts.NatsCertFile, opts.NatsKeyFile))
+	}
 
 	if opts.User != "" && opts.Password != "" {
 		logging.Info(logger, "msg", "Using NATS username/password authentication")

@@ -2,27 +2,32 @@ package server
 
 import (
 	"flag"
-	"github.com/nats-io/nats.go"
 	"time"
+
+	"github.com/nats-io/nats.go"
 )
 
 // Options holds all configuration options for the NATS S3 server.
 type Options struct {
-	ServerListen      string
-	NatsServers       string
-	User              string
-	Password          string
-	Token             string
-	NkeyFile          string
-	CredsFile         string
-	Replicas          int
-	CredentialsFile   string
-	LogFormat         string
-	LogLevel          string
-	ReadTimeout       time.Duration
-	WriteTimeout      time.Duration
-	IdleTimeout       time.Duration
-	ReadHeaderTimeout time.Duration
+	ServerListen        string
+	NatsServers         string
+	User                string
+	Password            string
+	Token               string
+	NkeyFile            string
+	CredsFile           string
+	Replicas            int
+	CredentialsFile     string
+	LogFormat           string
+	LogLevel            string
+	NatsRootCA          string
+	NatsCertFile        string
+	NatsKeyFile         string
+	NatsJetstreamDomain string
+	ReadTimeout         time.Duration
+	WriteTimeout        time.Duration
+	IdleTimeout         time.Duration
+	ReadHeaderTimeout   time.Duration
 }
 
 // ConfigureOptions parses command-line arguments and returns an Options struct.
@@ -50,6 +55,12 @@ func ConfigureOptions(fs *flag.FlagSet, args []string, printVersion, printHelp f
 	fs.StringVar(&opts.CredentialsFile, "s3.credentials", "", "Path to S3 credentials file (JSON format)")
 	fs.StringVar(&opts.LogFormat, "log.format", "logfmt", "log output format: logfmt or json")
 	fs.StringVar(&opts.LogLevel, "log.level", "info", "log level: debug, info, warn, error")
+
+	fs.StringVar(&opts.NatsJetstreamDomain, "nats.jetstream-domain", "", "NATS Jetstream Domain")
+	fs.StringVar(&opts.NatsRootCA, "nats.rootCA", "", "NATS Root CA certificate")
+	fs.StringVar(&opts.NatsCertFile, "nats.certFile", "", "NATS client certificate")
+	fs.StringVar(&opts.NatsKeyFile, "nats.keyFile", "", "NATS client private key")
+
 	fs.DurationVar(&opts.ReadTimeout, "http.read-timeout", 15*time.Minute, "HTTP server read timeout (for large uploads)")
 	fs.DurationVar(&opts.WriteTimeout, "http.write-timeout", 15*time.Minute, "HTTP server write timeout (for large downloads)")
 	fs.DurationVar(&opts.IdleTimeout, "http.idle-timeout", 120*time.Second, "HTTP server idle timeout")

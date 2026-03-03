@@ -32,10 +32,11 @@ type S3Gateway struct {
 func NewS3Gateway(logger log.Logger,
 	natsServers string,
 	replicas int,
+	jetstreamDomain string,
 	natsOptions []nats.Option,
 	credStore credential.Store) (*S3Gateway, error) {
 
-	natsClient := client.NewClient("s3-gateway")
+	natsClient := client.NewClient("s3-gateway").WithJetstreamDomain(jetstreamDomain)
 	err := natsClient.SetupConnectionToNATS(natsServers, natsOptions...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to NATS: %w", err)

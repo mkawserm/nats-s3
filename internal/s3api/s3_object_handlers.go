@@ -12,8 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/service/s3"
+	"github.com/aws/aws-sdk-go-v2/aws"
+
+	s3types "github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/gorilla/mux"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/wpnpeiris/nats-s3/internal/client"
@@ -29,13 +30,13 @@ type PrefixEntry struct {
 
 // ListBucketResult is a minimal representation of S3's ListBucket result.
 type ListBucketResult struct {
-	IsTruncated    bool          `xml:"IsTruncated"`
-	Contents       []s3.Object   `xml:"Contents"`
-	Name           string        `xml:"Name"`
-	Prefix         string        `xml:"Prefix"`
-	Delimiter      string        `xml:"Delimiter,omitempty"`
-	MaxKeys        int           `xml:"MaxKeys"`
-	CommonPrefixes []PrefixEntry `xml:"CommonPrefixes,omitempty"`
+	IsTruncated    bool             `xml:"IsTruncated"`
+	Contents       []s3types.Object `xml:"Contents"`
+	Name           string           `xml:"Name"`
+	Prefix         string           `xml:"Prefix"`
+	Delimiter      string           `xml:"Delimiter,omitempty"`
+	MaxKeys        int              `xml:"MaxKeys"`
+	CommonPrefixes []PrefixEntry    `xml:"CommonPrefixes,omitempty"`
 }
 
 // CopyObjectResult is a compact response shape used by some S3 clients
@@ -384,7 +385,7 @@ func (s *S3Gateway) ListObjects(w http.ResponseWriter, r *http.Request) {
 		if errors.Is(err, client.ErrObjectNotFound) {
 			xmlResponse := ListBucketResult{
 				IsTruncated:    false,
-				Contents:       []s3.Object{},
+				Contents:       []s3types.Object{},
 				Name:           bucket,
 				Prefix:         prefix,
 				Delimiter:      delimiter,
@@ -400,7 +401,7 @@ func (s *S3Gateway) ListObjects(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var contents []s3.Object
+	var contents []s3types.Object
 	var commonPrefixes []PrefixEntry
 
 	if delimiter != "" {
@@ -684,8 +685,8 @@ func formatETag(digest string) string {
 }
 
 // groupObjectsByDelimiter groups objects by common prefix when a delimiter is specified.
-func groupObjectsByDelimiter(objects []*jetstream.ObjectInfo, prefix, delimiter string) ([]s3.Object, []PrefixEntry) {
-	var contents []s3.Object
+func groupObjectsByDelimiter(objects []*jetstream.ObjectInfo, prefix, delimiter string) ([]s3types.Object, []PrefixEntry) {
+	var contents []s3types.Object
 	prefixMap := make(map[string]bool) // Track unique prefixes
 
 	for _, obj := range objects {
@@ -715,12 +716,12 @@ func groupObjectsByDelimiter(objects []*jetstream.ObjectInfo, prefix, delimiter 
 			if obj.Digest != "" {
 				etag = formatETag(obj.Digest)
 			}
-			contents = append(contents, s3.Object{
+			contents = append(contents, s3types.Object{
 				ETag:         aws.String(etag),
 				Key:          aws.String(key),
 				LastModified: aws.Time(obj.ModTime),
 				Size:         aws.Int64(int64(obj.Size)),
-				StorageClass: aws.String(""),
+				StorageClass: "",
 			})
 		}
 	}
@@ -813,8 +814,8 @@ func parseRangeHeader(rangeHeader string, contentLength int) (start, end int, er
 
 // objectsToContents converts NATS ObjectInfo objects to S3 Object format.
 // Optionally filters by prefix if specified.
-func objectsToContents(objects []*jetstream.ObjectInfo, prefix string) []s3.Object {
-	var contents []s3.Object
+func objectsToContents(objects []*jetstream.ObjectInfo, prefix string) []s3types.Object {
+	var contents []s3types.Object
 	for _, obj := range objects {
 		// Filter by prefix if specified
 		if prefix != "" && !strings.HasPrefix(obj.Name, prefix) {
@@ -825,12 +826,12 @@ func objectsToContents(objects []*jetstream.ObjectInfo, prefix string) []s3.Obje
 		if obj.Digest != "" {
 			etag = formatETag(obj.Digest)
 		}
-		contents = append(contents, s3.Object{
+		contents = append(contents, s3types.Object{
 			ETag:         aws.String(etag),
 			Key:          aws.String(obj.Name),
 			LastModified: aws.Time(obj.ModTime),
 			Size:         aws.Int64(int64(obj.Size)),
-			StorageClass: aws.String(""),
+			StorageClass: "",
 		})
 	}
 	return contents

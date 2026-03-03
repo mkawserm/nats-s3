@@ -21,7 +21,7 @@ func TestUploadCancellation_AbortsWrite(t *testing.T) {
 	defer s.Shutdown()
 
 	logger := logging.NewLogger(logging.Config{Level: "debug"})
-	gw, err := NewS3Gateway(logger, s.ClientURL(), 1, nil, nil)
+	gw, err := NewS3Gateway(logger, s.ClientURL(), 1, "", nil, nil)
 	if err != nil {
 		t.Fatalf("failed to create S3 gateway: %v", err)
 	}

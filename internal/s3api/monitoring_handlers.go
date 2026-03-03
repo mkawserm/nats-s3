@@ -1,8 +1,9 @@
 package s3api
 
 import (
-	"github.com/wpnpeiris/nats-s3/internal/model"
 	"net/http"
+
+	"github.com/wpnpeiris/nats-s3/internal/model"
 )
 
 // Healthz returns 200 OK when the gateway has an active connection to NATS.

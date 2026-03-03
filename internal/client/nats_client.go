@@ -2,8 +2,9 @@ package client
 
 import (
 	"fmt"
-	"github.com/nats-io/nats.go/jetstream"
 	"log"
+
+	"github.com/nats-io/nats.go/jetstream"
 
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nuid"
@@ -17,9 +18,10 @@ const (
 
 // Client wraps a NATS connection and metadata used by gateway components.
 type Client struct {
-	id   string
-	kind string
-	nc   *nats.Conn
+	id       string
+	kind     string
+	jsDomain string
+	nc       *nats.Conn
 }
 
 // NewClient creates a new Client with a generated ID and the provided kind
@@ -30,6 +32,11 @@ func NewClient(kind string) *Client {
 		id:   id,
 		kind: kind,
 	}
+}
+
+func (c *Client) WithJetstreamDomain(domain string) *Client {
+	c.jsDomain = domain
+	return c
 }
 
 // SetupConnectionToNATS establishes a connection to the given NATS servers
@@ -62,8 +69,11 @@ func (c *Client) NATS() *nats.Conn {
 	return c.nc
 }
 
-// JetStream a new JetStream instance.
+// Jetstream create a new JetStream instance.
 func (c *Client) Jetstream() (jetstream.JetStream, error) {
+	if len(c.jsDomain) != 0 {
+		return jetstream.NewWithDomain(c.nc, c.jsDomain)
+	}
 	return jetstream.New(c.nc)
 }
 

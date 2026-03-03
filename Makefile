@@ -44,3 +44,11 @@ clean:
 
 clean-coverage:
 	rm -f $(COVERPROFILE) coverage.html
+
+update:
+	go get -u ./...
+	go mod tidy
+
+
+container-build:
+	@docker build -t nats-s3:latest --file Dockerfile . --debug

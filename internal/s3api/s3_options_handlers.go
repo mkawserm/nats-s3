@@ -1,8 +1,9 @@
 package s3api
 
 import (
-	"github.com/wpnpeiris/nats-s3/internal/model"
 	"net/http"
+
+	"github.com/wpnpeiris/nats-s3/internal/model"
 )
 
 // SetOptionHeaders responds to CORS preflight and generic OPTIONS requests with

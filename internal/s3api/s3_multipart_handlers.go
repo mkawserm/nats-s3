@@ -3,15 +3,17 @@ package s3api
 import (
 	"encoding/xml"
 	"errors"
-	"github.com/wpnpeiris/nats-s3/internal/model"
 	"io"
 	"net/http"
 	"sort"
 	"strconv"
 	"strings"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/service/s3"
+	"github.com/wpnpeiris/nats-s3/internal/model"
+
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	s3types "github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 	"github.com/wpnpeiris/nats-s3/internal/client"
@@ -297,8 +299,8 @@ func (s *S3Gateway) ListParts(w http.ResponseWriter, r *http.Request) {
 	if start < end {
 		for _, pn := range partNumbers[start:end] {
 			p := meta.Parts[pn]
-			response.Part = append(response.Part, &s3.Part{
-				PartNumber: aws.Int64(int64(p.Number)),
+			response.Part = append(response.Part, &s3types.Part{
+				PartNumber: aws.Int32(int32(p.Number)),
 				Size:       aws.Int64(int64(p.Size)),
 				ETag:       aws.String(p.ETag),
 			})

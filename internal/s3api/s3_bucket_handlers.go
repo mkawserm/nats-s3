@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/service/s3"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	s3types "github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/gorilla/mux"
 	"github.com/wpnpeiris/nats-s3/internal/client"
 	"github.com/wpnpeiris/nats-s3/internal/model"
@@ -17,8 +17,8 @@ import (
 // BucketsResult is the XML envelope for ListBuckets responses.
 type BucketsResult struct {
 	XMLName xml.Name `xml:"http://s3.amazonaws.com/doc/2006-03-01/ ListAllMyBucketsResult"`
-	Owner   *s3.Owner
-	Buckets []*s3.Bucket `xml:"Buckets>Bucket"`
+	Owner   *s3types.Owner
+	Buckets []*s3types.Bucket `xml:"Buckets>Bucket"`
 }
 
 // LocationConstraintResponse is the XML response for GetBucketLocation.
@@ -41,7 +41,7 @@ func (s *S3Gateway) CreateBucket(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	buckets := []*s3.Bucket{{
+	buckets := []*s3types.Bucket{{
 		Name:         aws.String(os.Bucket()),
 		CreationDate: aws.Time(time.Now()),
 	}}
@@ -100,10 +100,10 @@ func (s *S3Gateway) ListBuckets(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var buckets []*s3.Bucket
+	var buckets []*s3types.Bucket
 
 	for entry := range entries {
-		buckets = append(buckets, &s3.Bucket{
+		buckets = append(buckets, &s3types.Bucket{
 			Name:         aws.String(entry.Bucket()),
 			CreationDate: aws.Time(time.Now())},
 		)

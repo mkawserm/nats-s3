@@ -8,13 +8,15 @@ import (
 	"bytes"
 	"encoding/xml"
 	"fmt"
-	"github.com/aws/aws-sdk-go/service/s3"
-	"github.com/gorilla/mux"
 	"log"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	s3types "github.com/aws/aws-sdk-go-v2/service/s3/types"
+	"github.com/gorilla/mux"
 )
 
 type mimeType string
@@ -84,15 +86,15 @@ type ListPartsResult struct {
 	XMLName xml.Name `xml:"http://s3.amazonaws.com/doc/2006-03-01/ ListPartsResult"`
 
 	// copied from s3.ListPartsOutput, the Parts is not converting to <Part></Part>
-	Bucket               *string    `type:"string"`
-	IsTruncated          *bool      `type:"boolean"`
-	Key                  *string    `min:"1" type:"string"`
-	MaxParts             *int64     `type:"integer"`
-	NextPartNumberMarker *int64     `type:"integer"`
-	PartNumberMarker     *int64     `type:"integer"`
-	Part                 []*s3.Part `locationName:"Part" type:"list" flattened:"true"`
-	StorageClass         *string    `type:"string" enum:"StorageClass"`
-	UploadId             *string    `type:"string"`
+	Bucket               *string         `type:"string"`
+	IsTruncated          *bool           `type:"boolean"`
+	Key                  *string         `min:"1" type:"string"`
+	MaxParts             *int64          `type:"integer"`
+	NextPartNumberMarker *int64          `type:"integer"`
+	PartNumberMarker     *int64          `type:"integer"`
+	Part                 []*s3types.Part `locationName:"Part" type:"list" flattened:"true"`
+	StorageClass         *string         `type:"string" enum:"StorageClass"`
+	UploadId             *string         `type:"string"`
 }
 
 type CompleteMultipartUploadResult struct {
